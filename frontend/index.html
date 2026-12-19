@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAPA DINAS · UPTD PPRD Samarinda</title>
+<script src="js/demo-backend.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="css/01-app.css">
+</head>
+<body>
+<div id="demoBanner" style="position:fixed;right:16px;bottom:16px;max-width:380px;z-index:99999;background:#FFF4D6;color:#5A3D00;font:600 12.5px/1.45 system-ui,sans-serif;padding:9px 14px;border:1px solid #F0C36B;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.12)">🧪 VERSI DEMO PORTOFOLIO — OPD, pemegang, dan nopol fiktif; backend Supabase digantikan basis data tiruan di browser. <a href="#" onclick="SAPA_DEMO_RESET();return false" style="color:#7a1c1c">Reset data demo</a></div>
+
+<!-- ============ LOGIN ============ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logos">
+      <img src="data:image/png;base64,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" alt="Logo Instansi (contoh)">
+      <img src="data:image/png;base64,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" alt="Logo Instansi (contoh)">
+    </div>
+    <h1>SAPA DINAS</h1>
+    <div class="sub">UPTD PPRD Samarinda</div>
+    <form id="login-form">
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="login-email" required placeholder="nama@samarinda.go.id">
+      </div>
+      <div class="field">
+        <label>Kata sandi</label>
+        <input type="password" id="login-password" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn-primary">Masuk</button>
+      <div class="login-error" id="login-error"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app-screen" class="hidden">
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logos">
+        <img src="data:image/png;base64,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" alt="Logo Instansi (contoh)">
+        <img src="data:image/png;base64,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" alt="Logo Instansi (contoh)">
+      </div>
+      <h1>SAPA DINAS</h1>
+      <div class="sub">UPTD PPRD SAMARINDA</div>
+    </div>
+    <button class="nav-item active" data-page="dashboard"><span class="ic"><i class="ti ti-layout-dashboard"></i></span> Dashboard</button>
+    <button class="nav-item" data-page="kendaraan"><span class="ic"><i class="ti ti-car"></i></span> Data Kendaraan</button>
+    <button class="nav-item" data-page="ringkasan"><span class="ic"><i class="ti ti-building-community"></i></span> Ringkasan OPD</button>
+    <button class="nav-item" data-page="profiling"><span class="ic"><i class="ti ti-target-arrow"></i></span> Profiling Penagihan</button>
+    <button class="nav-item" data-page="statistik"><span class="ic"><i class="ti ti-chart-bar"></i></span> Statistik &amp; Laporan</button>
+    <button class="nav-item" data-page="surat"><span class="ic"><i class="ti ti-file-text"></i></span> Surat SPJT</button>
+    <button class="nav-item" data-page="riwayat"><span class="ic"><i class="ti ti-mail-opened"></i></span> Riwayat Surat</button>
+    <button class="nav-item" data-page="import"><span class="ic"><i class="ti ti-upload"></i></span> Import Data</button>
+    <button class="nav-item" data-page="export"><span class="ic"><i class="ti ti-download"></i></span> Export Data</button>
+    <button class="nav-item" data-page="pengaturan"><span class="ic"><i class="ti ti-settings"></i></span> Pengaturan</button>
+    <button class="nav-item" data-page="log"><span class="ic"><i class="ti ti-history"></i></span> Log Audit</button>
+    <div class="sidebar-footer">
+      <button class="nav-item logout" id="btn-logout"><span class="ic"><i class="ti ti-logout"></i></span> Keluar</button>
+    </div>
+    <div class="app-footer"><div class="copyright">&copy; 2026 Hani</div></div>
+  </div>
+
+  <div class="main">
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page">
+      <div class="page-header">
+        <h2>Dashboard kepatuhan PKB · Pemkot Samarinda</h2>
+        <div class="date" id="today-label"></div>
+      </div>
+      <div class="realisasi-hero">
+        <div class="realisasi-box">
+          <div class="label">Realisasi PKB pokok tahun ini</div>
+          <div class="big-value" id="realisasi-pokok-tahun-ini">...</div>
+        </div>
+        <div class="realisasi-box amber">
+          <div class="label">Realisasi opsen (66%) tahun ini</div>
+          <div class="big-value" id="realisasi-opsen-tahun-ini">...</div>
+        </div>
+        <div class="realisasi-box tunggakan">
+          <div class="label">Potensi tunggakan PKB (pokok)</div>
+          <div class="big-value" id="potensi-tunggakan-total">...</div>
+          <div class="sub" id="potensi-tunggakan-sub">Memuat…</div>
+        </div>
+      </div>
+      <div class="kpi-grid" id="kpi-grid">
+        <div class="kpi-card"><div class="label">Total kendaraan aktif</div><div class="value">...</div></div>
+        <div class="kpi-card green"><div class="label">Sudah bayar</div><div class="value">...</div></div>
+        <div class="kpi-card yellow"><div class="label">Mendekati jatuh tempo</div><div class="value">...</div></div>
+        <div class="kpi-card red"><div class="label">Belum bayar</div><div class="value">...</div></div>
+      </div>
+      <div class="profil-grid" id="profil-grid">
+        <div class="profil-card"><div class="tag">Kendaraan terbanyak</div><div class="opd-name">...</div><div class="metric">...</div></div>
+        <div class="profil-card"><div class="tag">Tunggakan terbesar</div><div class="opd-name">...</div><div class="metric">...</div></div>
+        <div class="profil-card"><div class="tag">Kepatuhan tertinggi</div><div class="opd-name">...</div><div class="metric">...</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h3>Kalender jatuh tempo bulan ini</h3>
+          <div class="cal-grid" id="cal-grid"></div>
+          <div class="cal-legend">
+            <span><i class="dot" style="background:var(--merah-status-bg);border:1px solid var(--merah-status)"></i>Lewat jatuh tempo</span>
+            <span><i class="dot" style="background:var(--kuning-bg);border:1px solid var(--kuning)"></i>Mendekati (H-60)</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>OPD perlu perhatian</h3>
+          <div id="flag-list" class="small-muted">Memuat…</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Status surat SPJT</h3>
+        <div class="stat-row" id="surat-status-row" style="grid-template-columns:repeat(4,1fr)">
+          <div class="kpi-card"><div class="label">Draft</div><div class="value">...</div></div>
+          <div class="kpi-card"><div class="label">Dicetak</div><div class="value">...</div></div>
+          <div class="kpi-card yellow"><div class="label">Diserahkan</div><div class="value">...</div></div>
+          <div class="kpi-card green"><div class="label">Ditindaklanjuti</div><div class="value">...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KENDARAAN -->
+    <div id="page-kendaraan" class="page hidden">
+      <div class="page-header"><h2>Data kendaraan</h2></div>
+      <div id="kend-banner"></div>
+      <div class="toolbar">
+        <input type="text" id="kendaraan-search" placeholder="Cari nopol atau nama pemegang…">
+        <select id="kendaraan-filter-status">
+          <option value="">Semua status bayar</option>
+          <option value="Sudah Bayar">Sudah Bayar</option>
+          <option value="Masih Aktif">Masih Aktif</option>
+          <option value="Belum Bayar">Belum Bayar</option>
+          <option value="Luar Daerah">Luar Daerah</option>
+        </select>
+      </div>
+      <div class="card" style="padding:0;overflow-x:auto">
+        <table class="data-table" style="min-width:1450px">
+          <thead>
+            <tr>
+              <th>Nopol</th><th>OPD</th><th>Atas nama</th><th>Jatuh tempo</th>
+              <th>Pembayaran PKB</th><th>Status</th><th>Tgl surat terakhir</th><th>Jenis surat</th><th style="text-align:right">Pokok PKB</th><th style="text-align:right">Denda PKB</th><th style="text-align:right">Opsen PKB</th><th style="text-align:right">Denda Opsen</th><th style="text-align:right">JR</th><th style="text-align:right">STNK</th><th style="text-align:right">Plat</th><th style="text-align:right">Jumlah</th><th>Status kendaraan</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="kendaraan-tbody"><tr><td colspan="18" class="small-muted" style="padding:16px">Memuat…</td></tr></tbody>
+        </table>
+      </div>
+      <div style="text-align:center;margin-top:12px">
+        <button class="btn" id="btn-load-more">Muat lebih banyak</button>
+      </div>
+    </div>
+
+    <!-- RINGKASAN OPD -->
+    <div id="page-ringkasan" class="page hidden">
+      <div class="page-header"><h2>Ringkasan per OPD</h2></div>
+      <p class="small-muted" style="margin-top:-6px">Klik salah satu baris untuk lihat detail kendaraan OPD tersebut.</p>
+      <div class="toolbar">
+        <input type="text" id="ringkasan-search" placeholder="Cari nama OPD, nopol, atau nama pemegang…">
+      </div>
+      <div class="small-muted" id="ringkasan-search-info" style="margin:-4px 0 10px"></div>
+      <div class="card" style="padding:0">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th data-sort="nama_opd">OPD</th>
+              <th data-sort="jumlah_kendaraan">Jumlah kendaraan</th>
+              <th data-sort="jumlah_sudah_bayar">Sudah bayar</th>
+              <th data-sort="jumlah_belum_bayar">Belum bayar</th>
+              <th data-sort="total_tunggakan">Total tunggakan (Rp)</th>
+              <th data-sort="persentase_kepatuhan">Kepatuhan (%)</th>
+            </tr>
+          </thead>
+          <tbody id="ringkasan-tbody"><tr><td colspan="5" class="small-muted" style="padding:16px">Memuat…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PROFILING PENAGIHAN -->
+    <div id="page-profiling" class="page hidden">
+      <div class="page-header"><h2>Profiling penagihan</h2></div>
+      <p class="small-muted" style="margin-top:-6px">Ranking OPD untuk fokus penagihan. Klik salah satu urutan, lalu klik baris untuk lihat detail kendaraannya.</p>
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <button class="btn btn-red" id="btn-profil-kendaraan">Kendaraan terbanyak</button>
+        <button class="btn" id="btn-profil-tunggakan">Tunggakan terbanyak</button>
+      </div>
+      <div class="card" style="padding:0">
+        <table class="data-table">
+          <thead><tr><th>#</th><th>OPD</th><th>Jumlah kendaraan</th><th>Belum bayar</th><th>Total tunggakan (Rp)</th><th>Kepatuhan</th></tr></thead>
+          <tbody id="profiling-tbody"><tr><td colspan="6" class="small-muted" style="padding:16px">Memuat…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DETAIL OPD -->
+    <div id="page-opd-detail" class="page hidden">
+      <div class="page-header">
+        <h2><button class="btn btn-sm btn-ghost" onclick="closeOpdDetail()">&larr; Kembali</button> <span id="opd-detail-title">Detail OPD</span> <button class="btn btn-sm btn-ghost" id="btn-ubah-nama-opd" onclick="ubahNamaOpd()" title="Ubah nama OPD"><i class="ti ti-pencil"></i> Ubah nama</button></h2>
+        <button class="btn btn-red" onclick="generateSuratOpd()">Buat surat SPJT untuk OPD ini</button>
+      </div>
+      <div class="kpi-grid" id="opd-detail-kpi" style="grid-template-columns:repeat(4,1fr)">
+        <div class="kpi-card"><div class="label">Jumlah kendaraan</div><div class="value">...</div></div>
+        <div class="kpi-card green"><div class="label">Sudah bayar</div><div class="value">...</div></div>
+        <div class="kpi-card red"><div class="label">Belum bayar</div><div class="value">...</div></div>
+        <div class="kpi-card yellow"><div class="label">Kepatuhan</div><div class="value">...</div></div>
+      </div>
+      <div class="toolbar">
+        <select id="opd-detail-filter-status" onchange="renderOpdDetail()">
+          <option value="">Semua status</option>
+          <option value="Sudah Bayar">Sudah Bayar</option>
+          <option value="Masih Aktif">Masih Aktif</option>
+          <option value="Belum Bayar">Belum Bayar</option>
+          <option value="Luar Daerah">Luar Daerah</option>
+        </select>
+      </div>
+      <div class="card" style="padding:0">
+        <table class="data-table">
+          <thead><tr><th>Nopol</th><th>Atas nama</th><th>Jenis</th><th>Merk</th><th>Model</th><th>Tahun</th><th>Jatuh tempo</th><th>Pembayaran PKB</th><th>Status</th><th>Surat terakhir</th></tr></thead>
+          <tbody id="opd-detail-tbody"><tr><td colspan="9" class="small-muted" style="padding:16px">Memuat…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="card" style="padding:0;margin-top:16px">
+        <h3 style="padding:14px 16px 0;margin:0">Riwayat perubahan kendaraan</h3>
+        <p class="small-muted" style="padding:0 16px">Nopol berubah / dihapus, mutasi masuk-keluar, dan perubahan status kendaraan OPD ini.</p>
+        <table class="data-table">
+          <thead><tr><th>Tanggal</th><th>Nopol</th><th>Perubahan</th><th>Keterangan</th></tr></thead>
+          <tbody id="opd-riwayat-tbody"><tr><td colspan="4" class="small-muted" style="padding:16px">Memuat…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- STATISTIK -->
+    <div id="page-statistik" class="page hidden">
+      <div class="page-header"><h2>Statistik &amp; laporan</h2></div>
+      <div class="stat-row">
+        <div class="kpi-card"><div class="label">Efektivitas surat</div><div class="value" id="stat-efektivitas">...</div><div class="small-muted">bayar setelah surat dibuat (SPJT + pemutakhiran)</div></div>
+        <div class="kpi-card"><div class="label">Realisasi bulan ini vs bulan lalu (YoY)</div><div class="value" id="stat-yoy">...</div></div>
+        <div class="kpi-card"><div class="label">Proyeksi jatuh tempo 30 hari ke depan</div><div class="value" id="stat-proyeksi">...</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h3>Realisasi pembayaran per bulan</h3>
+          <canvas id="chart-realisasi"></canvas>
+        </div>
+        <div class="card">
+          <h3>Pokok PKB vs opsen (66%)</h3>
+          <canvas id="chart-opsen"></canvas>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:14px">
+        <div class="card">
+          <h3>Realisasi setelah surat (SPJT + Pemutakhiran)</h3>
+          <p class="small-muted" style="margin-top:-6px">Dari surat SPJT dan pemutakhiran yang sudah dibuat: berapa yang akhirnya bayar, berapa yang belum.</p>
+          <canvas id="chart-spjt-bayar"></canvas>
+        </div>
+        <div class="card">
+          <h3>Rincian efektivitas surat</h3>
+          <table class="data-table">
+            <tbody>
+              <tr><td>Surat dibuat (SPJT + pemutakhiran)</td><td style="text-align:right;font-weight:700" id="spjt-total-diserahkan">...</td></tr>
+              <tr><td>Bayar setelah surat</td><td style="text-align:right;font-weight:700;color:#1b7a3d" id="spjt-total-bayar">...</td></tr>
+              <tr><td>Belum bayar</td><td style="text-align:right;font-weight:700;color:#b3261e" id="spjt-total-belum-bayar">...</td></tr>
+              <tr><td class="small-muted">SPJT: bayar / dibuat</td><td style="text-align:right" id="spjt-rinci-spjt">...</td></tr>
+              <tr><td class="small-muted">Pemutakhiran: bayar / dibuat</td><td style="text-align:right" id="spjt-rinci-mut">...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>Jatuh tempo per bulan: berapa yang sudah bayar</h3>
+        <p class="small-muted" style="margin-top:-6px">Kendaraan dikelompokkan menurut bulan jatuh tempo PKB-nya (bulan pada tanggal akhir PKB). Persentase = sudah bayar dibanding total kendaraan yang jatuh tempo di bulan itu. Kendaraan yang tanggal akhir PKB-nya sudah pindah ke tahun depan dihitung sudah bayar.</p>
+        <canvas id="chart-jatuh-tempo"></canvas>
+        <table class="data-table" style="margin-top:12px">
+          <thead><tr><th>Bulan jatuh tempo</th><th style="text-align:right">Total kendaraan</th><th style="text-align:right">Sudah bayar</th><th style="text-align:right">Belum bayar</th><th style="text-align:right">% bayar</th></tr></thead>
+          <tbody id="jt-bulanan-tbody"><tr><td colspan="6" class="small-muted" style="padding:16px">Memuat…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SURAT SPJT -->
+    <div id="page-surat" class="page hidden">
+      <div class="page-header"><h2>Surat SPJT</h2></div>
+      <p class="small-muted" style="margin-top:-6px">OPD dengan kendaraan yang masuk periode SPJT (H-60 sebelum jatuh tempo atau sudah lewat, belum bayar). Klik untuk lihat detail dan buat suratnya.</p>
+      <div class="card" style="padding:0;margin-bottom:14px">
+        <table class="data-table">
+          <thead><tr><th>OPD</th><th>Perlu SPJT</th><th>Sudah diserahkan</th><th>Belum diserahkan</th><th>Aksi</th></tr></thead>
+          <tbody id="perlu-spjt-tbody"><tr><td colspan="5" class="small-muted" style="padding:16px">Memuat…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="page-riwayat" class="page hidden">
+      <div class="page-header"><h2>Riwayat surat</h2></div>
+      <p class="small-muted" style="margin-top:-6px">Seluruh SPJT, STPD, dan surat Pemutakhiran yang pernah dibuat. Status dapat diubah menjadi sudah diterima oleh OPD.</p>
+      <div class="toolbar">
+        <input type="text" id="riwayat-cari" placeholder="Cari nomor surat atau OPD…" oninput="tampilRiwayatSurat()">
+        <select id="riwayat-filter-jenis" onchange="tampilRiwayatSurat()">
+          <option value="">Semua jenis surat</option>
+          <option value="SPJT">SPJT</option>
+          <option value="STPD">STPD</option>
+          <option value="PEMUTAKHIRAN">Pemutakhiran</option>
+        </select>
+        <select id="riwayat-filter-status" onchange="tampilRiwayatSurat()">
+          <option value="">Semua status</option>
+          <option value="dibuat">Sudah dibuat (belum diterima)</option>
+          <option value="diterima">Sudah diterima</option>
+          <option value="tindak">Ditindaklanjuti (sudah bayar / status berubah)</option>
+        </select>
+      </div>
+      <div class="card" style="padding:0;overflow-x:auto">
+        <table class="data-table">
+          <thead><tr><th>Jenis</th><th>Nomor surat</th><th>OPD</th><th>Kendaraan</th><th>Tgl dibuat</th><th>Status</th><th>Tgl diterima</th><th>Ubah status</th></tr></thead>
+          <tbody id="riwayat-tbody"><tr><td colspan="8" class="small-muted" style="padding:16px">Memuat…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- IMPORT -->
+    <div id="page-import" class="page hidden">
+      <div class="page-header"><h2>Import data</h2></div>
+      <div class="two-col">
+        <div class="card">
+          <h3>Import database master</h3>
+          <p class="small-muted">Format Excel: No Polisi, Instansi (Asli), Instansi (Dinormalisasi), Alamat, Kode Jenis, Merek, Model, Warna, Tahun Rakitan, Akhir Masa PKB, PKB Pokok, Kategori (R2/R4), Sumber Data, OPD Pengguna (dari KIB), Status Pencocokan KIB. Kolom "Instansi (Dinormalisasi)" yang dipakai sebagai OPD.</p>
+          <div class="dropzone">
+            <input type="file" id="file-master" accept=".xlsx,.xls">
+          </div>
+          <button class="btn btn-blue" id="btn-import-master" style="margin-top:10px">Import master</button>
+          <div class="log-box hidden" id="log-master"></div>
+        </div>
+        <div class="card">
+          <h3>Import transaksi bulanan</h3>
+          <p class="small-muted">Format dump Samsat · kolom: no_polisi, kd_plat, tgl_bayar, tgl_akhir_pkb, total_pkb (atau pkb_pokok/bea_pkb_pok+bea_pkb_tgk1-4), pkb_opsen_pok, bea_swdkllj_pok. Nopol baru yang belum ada di master hanya ditawarkan kalau KT &amp; kd_plat = 3 (plat merah/dinas).</p>
+          <div class="field">
+            <label>Periode (YYYY-MM)</label>
+            <input type="text" id="import-periode" placeholder="2026-09">
+          </div>
+          <div class="dropzone">
+            <input type="file" id="file-transaksi" accept=".xlsx,.xls">
+          </div>
+          <button class="btn btn-teal" id="btn-import-transaksi" style="margin-top:10px">Import transaksi</button>
+          <div class="log-box hidden" id="log-transaksi"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <h3>Import master lengkap (format BPKAD)</h3>
+        <p class="small-muted">Untuk file lengkap seperti "FINAL_PKB_PEMKOT" dari BPKAD, kolom: Nopol, Nopol Lama, BPKAD, Pemilik, Pengguna, Kelompok, Alamat, Kode Jenis, Kode Merk, Merk, Tipe, Warna, No Rangka SAMSAT, Tahun Rakit, Awal STNK, Akhir STNK, Awal PKB, Akhir PKB, Pokok PKB, Opsen PKB, SWDKLLJ, dst. Kolom "Pengguna" dipakai sebagai OPD. Baris berstatus "Tidak Ketemu" tidak diimpor, dan jika nopolnya sudah ada di database akan dihapus permanen beserta riwayatnya. Kendaraan dengan Pokok PKB "HIDUP" dicatat masih aktif; yang punya nominal dan belum lewat jatuh tempo dicatat sebagai potensi akan jatuh tempo; yang sudah lewat dicatat sebagai potensi tunggakan.</p>
+        <div class="dropzone">
+          <input type="file" id="file-master-bpkad" accept=".xlsx,.xls">
+        </div>
+        <button class="btn btn-purple" id="btn-import-master-bpkad" style="margin-top:10px">Import master lengkap</button>
+        <div class="log-box hidden" id="log-master-bpkad"></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h3>C. Import perubahan status kendaraan</h3>
+          <p class="small-muted">Bisa format sederhana (Nomor Polisi, Status aktif/rusak/lelang/tidak_ditemukan, Alasan) maupun lampiran balasan OPD dengan susunan bebas. Selama ada kolom Nopol, kendaraan dicocokkan lewat nopol (dan No Rangka bila ada), lalu dikelompokkan: rusak (centang Rusak / Rusak Berat / dihapus), lelang, pindah OPD, atau tidak pernah dimiliki (&quot;tidak ada di …&quot;, dicatat di riwayat).</p>
+          <div class="dropzone">
+            <input type="file" id="file-status" accept=".xlsx,.xls">
+          </div>
+          <button class="btn btn-amber" id="btn-import-status" style="margin-top:10px">Import perubahan status</button>
+          <div class="log-box hidden" id="log-status"></div>
+        </div>
+        <div class="card">
+          <h3>E. Import riwayat penerbitan SPJT</h3>
+          <p class="small-muted">Untuk pemulihan data. Excel dengan kolom: Nomor Polisi, Nomor Surat, Status (draft/dicetak/diserahkan/ditindaklanjuti), Tanggal. Nopol yang tidak ditemukan di database master akan dilewati dan dilaporkan.</p>
+          <div class="dropzone">
+            <input type="file" id="file-riwayat-surat" accept=".xlsx,.xls">
+          </div>
+          <button class="btn btn-purple" id="btn-import-riwayat-surat" style="margin-top:10px">Import riwayat penerbitan</button>
+          <div class="log-box hidden" id="log-riwayat-surat"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>F. Import konfirmasi nopol hold</h3>
+        <p class="small-muted">Untuk nopol baru plat merah yang di-hold dari import transaksi bulanan. Export dulu dari menu Export Data ("Nopol di-hold"), isi kolom "Keputusan" (Terima/Tolak) dan "OPD" (nama OPD persis, wajib kalau Terima), lalu upload lagi di sini. Yang "Terima" otomatis dibuatkan kendaraan + transaksi pembayaran yang sempat tertunda; yang "Tolak" tidak dibuatkan apa-apa dan tidak akan ditawarkan lagi.</p>
+        <div class="dropzone">
+          <input type="file" id="file-konfirmasi-hold" accept=".xlsx,.xls">
+        </div>
+        <button class="btn btn-teal" id="btn-import-konfirmasi-hold" style="margin-top:10px">Import konfirmasi hold</button>
+        <div class="log-box hidden" id="log-konfirmasi-hold"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>G. Import tabel NJKB (lampiran Pergub)</h3>
+        <p class="small-muted">Upload file lampiran NJKB (sheet per jenis kendaraan: Sedan, Jeep, Minibus, … Roda 2). Dibaca kolom Kode Merk, Merk, Type, Tahun Buat, NJKB, Bobot, DP PKB. Setelah tersimpan, tiap kendaraan otomatis dicocokkan (kode merk + tahun rakit, cadangan: merek + tipe + tahun) lalu pokok PKB, opsen, denda, dan SWDKLLJ dihitung dari NJKB. Aman diulang (data lama ditimpa). Kendaraan buatan 2025 ke atas belum ada di tabel ini, jadi memakai pokok dari data BPKAD.</p>
+        <div class="dropzone">
+          <input type="file" id="file-njkb" accept=".xlsx,.xls">
+        </div>
+        <button class="btn btn-teal" id="btn-import-njkb" style="margin-top:10px">Import tabel NJKB</button>
+        <div class="log-box hidden" id="log-njkb"></div>
+      </div>
+    </div>
+
+    <!-- EXPORT -->
+    <div id="page-export" class="page hidden">
+      <div class="page-header"><h2>Export data</h2></div>
+      <p class="small-muted" style="margin-top:-6px">Semua ekspor menghasilkan file Excel (.xlsx) yang langsung terunduh.</p>
+      <div class="export-grid">
+        <div class="export-card" style="--accent:#2b6cb0">
+          <h4>Database master</h4>
+          <p>Seluruh kendaraan berikut OPD, status, tanggal bayar, masa pajak, dan nominal PKB.</p>
+          <button class="btn btn-blue btn-sm" onclick="exportMaster()">Export master</button>
+        </div>
+        <div class="export-card" style="--accent:#1a7f6b">
+          <h4>Data transaksi</h4>
+          <p>Seluruh riwayat transaksi pembayaran PKB yang pernah diimpor/tercatat.</p>
+          <button class="btn btn-teal btn-sm" onclick="exportTransaksi()">Export transaksi</button>
+        </div>
+        <div class="export-card" style="--accent:#6b3fa0">
+          <h4>Hasil SPJT</h4>
+          <p>Kendaraan yang masuk periode SPJT saat ini (belum bayar) beserta rekap per OPD.</p>
+          <button class="btn btn-purple btn-sm" onclick="exportHasilSpjt()">Export hasil SPJT</button>
+        </div>
+        <div class="export-card" style="--accent:#b13030">
+          <h4>Kendaraan belum bayar</h4>
+          <p>Kendaraan aktif berstatus belum bayar (tunggakan beneran).</p>
+          <button class="btn btn-red btn-sm" onclick="exportByStatus('Belum Bayar','kendaraan_belum_bayar')">Export belum bayar</button>
+        </div>
+        <div class="export-card" style="--accent:#a5750f">
+          <h4>Kendaraan masih aktif</h4>
+          <p>Kendaraan aktif yang jatuh temponya masih jauh, belum tentu bayar tapi belum bisa disebut nunggak.</p>
+          <button class="btn btn-amber btn-sm" onclick="exportByStatus('Masih Aktif','kendaraan_masih_aktif')">Export masih aktif</button>
+        </div>
+        <div class="export-card" style="--accent:#2f7d4f">
+          <h4>Kendaraan sudah bayar</h4>
+          <p>Seluruh kendaraan berstatus sudah bayar beserta tanggal bayar dan nominal PKB.</p>
+          <button class="btn btn-teal btn-sm" onclick="exportByStatus('Sudah Bayar','kendaraan_sudah_bayar')">Export sudah bayar</button>
+        </div>
+        <div class="export-card" style="--accent:#b13030">
+          <h4>Kendaraan lewat jatuh tempo</h4>
+          <p>Kendaraan aktif yang jatuh tempo PKB-nya sudah terlewat dan belum dibayar, lengkap dengan jumlah hari keterlambatan.</p>
+          <button class="btn btn-red btn-sm" onclick="exportLewatJatuhTempo()">Export lewat jatuh tempo</button>
+        </div>
+        <div class="export-card" style="--accent:#6b3fa0">
+          <h4>Perubahan status kendaraan</h4>
+          <p>Daftar kendaraan berikut status terkininya, untuk diedit di Excel lalu diimpor kembali lewat menu Import.</p>
+          <button class="btn btn-purple btn-sm" onclick="exportPerubahanStatus()">Export perubahan status</button>
+        </div>
+        <div class="export-card" style="--accent:#2b6cb0">
+          <h4>Riwayat penerbitan SPJT</h4>
+          <p>Seluruh riwayat surat SPJT (nomor surat, nopol, status, tanggal) untuk cadangan atau dipulihkan lewat Import Data.</p>
+          <button class="btn btn-blue btn-sm" onclick="exportRiwayatSurat()">Export riwayat penerbitan</button>
+        </div>
+        <div class="export-card" style="--accent:#8a2b2b">
+          <h4>Tidak pernah dimiliki (konfirmasi BPKAD)</h4>
+          <p>Kendaraan yang dinyatakan OPD tidak pernah dimiliki, dikelompokkan per OPD lengkap dengan identitas kendaraan, untuk dikonfirmasi ke BPKAD.</p>
+          <button class="btn btn-red btn-sm" onclick="exportTidakPernahDimiliki()">Export tidak pernah dimiliki</button>
+        </div>
+        <div class="export-card" style="--accent:#a5750f">
+          <h4>Nopol di-hold</h4>
+          <p>Nopol baru plat merah (KT, kode plat 3) yang belum diputuskan OPD-nya. Isi kolom Keputusan (Terima/Tolak) dan OPD, lalu upload lagi lewat Import Data &gt; "Import konfirmasi nopol hold".</p>
+          <button class="btn btn-amber btn-sm" onclick="exportNopolHold()">Export nopol hold</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOG -->
+    <!-- PENGATURAN -->
+    <div id="page-pengaturan" class="page hidden">
+      <div class="page-header"><h2>Pengaturan</h2></div>
+      <div id="pg-banner"></div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">Program pemutihan</h3><button class="btn btn-sm btn-red" onclick="bukaProgram()">+ Program baru</button></div>
+        <div class="small-muted" style="margin:6px 0 10px">Program yang aktif dan berlaku pada hari ini otomatis dipakai di seluruh perhitungan (kendaraan, OPD, lampiran surat). Bila ada lebih dari satu, dipakai yang tanggal mulainya paling baru. Tanpa program berlaku, perhitungan normal.</div>
+        <div style="overflow-x:auto"><table class="data-table" id="pg-tabel-program"></table></div>
+      </div>
+      <div class="card" id="pg-drive-card">
+        <h3 style="margin-top:0">Sinkron master (Google Drive)</h3>
+        <div class="small-muted" style="margin:6px 0 10px;line-height:1.6">Dua sumber lewat Google Apps Script: <b>master pantau</b> (kendaraan yang suratnya sudah terbit; cek pembayaran: jatuh tempo, tanggal bayar, realisasi sementara) dan <b>master seluruh kendaraan</b> (hasil robot SIMPATOR; pemutakhiran jatuh tempo, nopol berganti, tidak ditemukan, mutasi keluar). Selalu <b>pratinjau dulu</b>, baru Terapkan. Realisasi bulanan selalu menang atas catatan sementara dari master.</div>
+        <div class="field-row" style="display:grid;grid-template-columns:2fr 1fr;gap:10px">
+          <div><label class="small-muted">URL Web App Apps Script</label><input type="text" id="drive-script-url" placeholder="https://script.google.com/macros/s/.../exec"></div>
+          <div><label class="small-muted">Kode rahasia</label><input type="text" id="drive-token" placeholder="sama dengan TOKEN di script"></div>
+        </div>
+        <div class="field-row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+          <div><label class="small-muted">ID file master pantau (00 MASTER DINAS)</label><input type="text" id="drive-file-id" placeholder="ID file Drive"></div>
+          <div><label class="small-muted">ID file master seluruh kendaraan (MASTER KENDARAAN DINAS)</label><input type="text" id="drive-file-id-baru" placeholder="ID file Drive (kosongkan bila skrip sudah menentukan sendiri)"></div>
+        </div>
+        <div style="margin-top:10px;display:grid;gap:4px">
+          <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ms-cek-otomatis"> <span class="small-muted">Cek master pantau otomatis saat aplikasi dibuka (hanya di perangkat ini)</span></label>
+          <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ms-terapkan-otomatis"> <span class="small-muted">Terapkan otomatis (hanya jatuh tempo + pembayaran, maks. 300 perubahan, setelah penerapan manual pertama)</span></label>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button class="btn btn-sm btn-teal" onclick="simpanSetelanDrive()">Simpan</button>
+          <button class="btn btn-sm btn-red" onclick="msPratinjau('pantau')">Sinkron master pantau (pembayaran surat)</button>
+          <button class="btn btn-sm btn-red" onclick="msPratinjau('baru')">Sinkron master seluruh kendaraan (pemutakhiran data)</button>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <span class="small-muted">Cadangan, unggah manual:</span>
+          <input type="file" id="ms-file" accept=".xlsx,.xls">
+          <select id="ms-file-sumber"><option value="pantau">master pantau</option><option value="baru">master seluruh kendaraan</option></select>
+          <button class="btn btn-sm" onclick="msManualFile()">Pratinjau file</button>
+        </div>
+        <div id="drive-status" class="small-muted" style="margin-top:10px"></div>
+        <div id="ms-pratinjau" style="margin-top:8px"></div>
+        <div id="ms-terakhir" class="small-muted" style="margin-top:8px"></div>
+        <details style="margin-top:10px"><summary class="small-muted" style="cursor:pointer">Cara pasang Apps Script (sekali saja)</summary>
+          <ol class="small-muted" style="margin:6px 0 8px 18px;line-height:1.6">
+            <li>Buka script.google.com &gt; Proyek baru, hapus isinya, tempel kode di bawah, dan ganti <code>TOKEN</code> dengan kode rahasia pilihan Bapak.</li>
+            <li>Klik <b>Deploy &gt; New deployment &gt; Web app</b>. Execute as: <b>Me</b>. Who has access: <b>Anyone</b>. Setujui izin akses Drive.</li>
+            <li>Salin URL Web App ke kolom di atas, isi kode rahasia yang sama, klik Simpan, lalu Sinkron sekarang.</li>
+            <li>Jika kode script diubah, buat <b>New deployment</b> lagi dan perbarui URL-nya.</li>
+          </ol>
+          <pre style="background:#f6f4ee;padding:10px;border-radius:8px;overflow:auto;font-size:12px;max-height:260px">// === Apps Script: pembaca file master (tempel di script.google.com, lalu Deploy > Web app) ===
+const TOKEN = 'GANTI_DENGAN_KODE_RAHASIA_ANDA';
+const FILE_BAWAAN = 'ID_FILE_GOOGLE_DRIVE_ANDA';
+
+function doGet(e) {
+  const p = (e &amp;&amp; e.parameter) || {};
+  if (p.token !== TOKEN) return keluar({ error: 'kode rahasia salah' });
+  try {
+    const f = DriveApp.getFileById(p.file || FILE_BAWAAN);
+    let blob = f.getBlob();
+    if (f.getMimeType() === MimeType.GOOGLE_SHEETS) blob = f.getAs(MimeType.MICROSOFT_EXCEL);
+    return keluar({ nama: f.getName(), modified: f.getLastUpdated().toISOString(), base64: Utilities.base64Encode(blob.getBytes()) });
+  } catch (err) {
+    return keluar({ error: String(err) });
+  }
+}
+function keluar(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+</pre></details>
+      </div>
+      <div class="card">
+        <h3>Surat SPJT dan STPD</h3>
+        <div class="small-muted" style="margin-bottom:8px">Kolom yang dikosongkan kembali ke isi bawaan. Pisahkan paragraf dengan satu baris kosong. Kata <code>[Nama Instansi]</code> dan <code>{batas_hari}</code> diganti otomatis. Nama pejabat dikosongkan = kode SRIKANDI dicetak apa adanya.</div>
+        <div id="pg-surat-box"></div>
+      </div>
+      <div class="card">
+        <h3>Parameter pajak &amp; Jasa Raharja</h3>
+        <div class="small-muted" style="margin-bottom:8px">Ubah nilai lalu klik Simpan pada barisnya. Perubahan langsung berlaku di seluruh perhitungan.</div>
+        <div style="overflow-x:auto"><table class="data-table" id="pg-tabel-param"></table></div>
+      </div>
+      <div class="card">
+        <h3>Tarif SWDKLLJ per golongan (PMK 16/PMK.010/2017 Pasal 5)</h3>
+        <div style="overflow-x:auto"><table class="data-table" id="pg-tabel-gol"></table></div>
+      </div>
+      <div class="card">
+        <h3>Pemetaan kode jenis kendaraan</h3>
+        <div class="small-muted" style="margin-bottom:8px">Jenis dasar: MOTOR, RODA3, PENUMPANG, BUS, BARANG, TRUK, ALAT_BERAT.</div>
+        <div style="overflow-x:auto"><table class="data-table" id="pg-tabel-jenis"></table></div>
+      </div>
+    </div>
+
+    <div id="page-log" class="page hidden">
+      <div class="page-header"><h2>Log audit</h2></div>
+      <div class="card" style="padding:0">
+        <table class="data-table">
+          <thead><tr><th>Waktu</th><th>Aksi</th><th>Entitas</th><th>Detail</th></tr></thead>
+          <tbody id="log-tbody"><tr><td colspan="4" class="small-muted" style="padding:16px">Memuat…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: mutasi -->
+<div class="modal-overlay hidden" id="modal-konfirmasi-opd-baru">
+  <div class="modal" style="max-width:620px">
+    <h3>Nopol baru plat merah ditemukan</h3>
+    <div class="desc">Nopol ini KT &amp; kode plat 3 (plat merah/dinas), belum ada di master. Untuk tiap baris: pilih OPD langsung, "Hold" kalau belum tahu OPD-nya (bisa diputuskan belakangan lewat Export/Import), atau "Lewati" kalau memang bukan kendaraan dinas.</div>
+    <div style="margin-bottom:10px">
+      <label class="small-muted">Set semua baris ke:</label>
+      <select id="konfirmasi-opd-semua" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--border)">
+        <option value="">— pilih untuk isi semua baris —</option>
+        <option value="__skip__">Lewati semua</option>
+        <option value="__hold__">Hold semua</option>
+      </select>
+    </div>
+    <div style="max-height:320px;overflow:auto">
+      <table class="data-table">
+        <thead><tr><th>Nopol</th><th>Keputusan</th></tr></thead>
+        <tbody id="konfirmasi-opd-tbody"></tbody>
+      </table>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="konfirmasi-opd-batal">Tutup tanpa memproses</button>
+      <button class="btn btn-red" id="konfirmasi-opd-lanjut">Proses</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="modal-kalender-detail">
+  <div class="modal" style="max-width:560px">
+    <h3 id="kalender-detail-title">Jatuh tempo</h3>
+    <div class="desc">Kendaraan yang jatuh tempo PKB pada tanggal ini.</div>
+    <table class="data-table">
+      <thead><tr><th>Nopol</th><th>OPD</th><th>Atas nama</th><th>Status</th></tr></thead>
+      <tbody id="kalender-detail-body"></tbody>
+    </table>
+    <div class="modal-actions">
+      <button class="btn" id="kalender-detail-close">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="modal-mutasi">
+  <div class="modal">
+    <h3>Mutasi kendaraan</h3>
+    <div class="desc" id="mutasi-kendaraan-label"></div>
+    <div class="radio-row">
+      <label><input type="radio" name="mutasi-mode" value="existing" checked> OPD yang sudah ada</label>
+      <label><input type="radio" name="mutasi-mode" value="new"> OPD baru</label>
+    </div>
+    <div class="field" id="mutasi-existing-field">
+      <label>Pilih OPD tujuan</label>
+      <select id="mutasi-opd-select" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border)"></select>
+    </div>
+    <div class="field hidden" id="mutasi-new-field">
+      <label>Nama OPD baru</label>
+      <input type="text" id="mutasi-opd-new" placeholder="Nama instansi">
+    </div>
+    <div class="field-error" id="mutasi-error"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="mutasi-cancel">Batal</button>
+      <button class="btn btn-red" id="mutasi-confirm">Pindahkan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ubah status -->
+<div class="modal-overlay hidden" id="modal-rincian" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div class="modal" style="max-width:520px">
+    <h3 id="rincian-judul">Rincian tagihan</h3>
+    <div id="rincian-isi"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="document.getElementById('modal-rincian').classList.add('hidden')">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="modal-surat" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div class="modal" style="max-width:460px">
+    <h3 id="surat-judul">Buat surat</h3>
+    <div class="field"><label>Jenis surat</label>
+      <label style="display:block"><input type="radio" name="surat-jenis" value="SPJT" checked> SPJT — Surat Pemberitahuan Jatuh Tempo</label>
+      <label style="display:block"><input type="radio" name="surat-jenis" value="STPD"> STPD — Surat Tagihan Pajak Daerah</label>
+      <label style="display:block"><input type="radio" name="surat-jenis" value="PEMUTAKHIRAN"> Pemutakhiran data kendaraan</label>
+      <div class="small-muted" style="margin-top:4px">SPJT: hanya kendaraan yang masa pajaknya belum lewat (jatuh tempo dalam 60 hari). STPD: hanya kendaraan yang masa pajaknya sudah lewat dan belum bayar. Pemutakhiran: seluruh kendaraan OPD.</div>
+    </div>
+    <div class="field"><label><input type="checkbox" id="surat-rincian" checked> Lampiran memuat rincian tagihan pajak</label>
+      <div class="small-muted">Bila dimatikan, lampiran hanya berisi No, Nopol, Nama, No Rangka, dan Jatuh Tempo.</div></div>
+    <div class="small-muted" style="margin-bottom:8px">Isi surat, pejabat penandatangan, dan batas pelunasan diatur di menu Pengaturan. Word dan PDF memakai data dan tata letak yang sama.</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="document.getElementById('modal-surat').classList.add('hidden')">Tutup</button>
+      <button class="btn" onclick="jalankanSurat('docx')">Unduh Word</button>
+      <button class="btn btn-red" onclick="jalankanSurat('pdf')">Unduh PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="modal-pm">
+  <div class="modal" style="max-width:560px;max-height:90vh;overflow-y:auto">
+    <h3 id="pm-judul">Program pemutihan</h3>
+    <input type="hidden" id="pm-id">
+    <div class="field"><label>Nama program</label><input type="text" id="pm-nama" placeholder="mis. Pemutihan HUT Kota Samarinda 2026"></div>
+    <div style="display:flex;gap:8px"><div class="field" style="flex:1"><label>Mulai</label><input type="date" id="pm-mulai"></div><div class="field" style="flex:1"><label>Selesai</label><input type="date" id="pm-selesai"></div></div>
+    <div class="field"><label><input type="checkbox" id="pm-aktif"> Program aktif</label></div>
+    <div class="field"><label>Yang dihapus</label>
+      <label style="display:block"><input type="checkbox" id="pm-h-pkb"> Denda PKB</label>
+      <label style="display:block"><input type="checkbox" id="pm-h-opsen"> Denda opsen</label>
+      <label style="display:block"><input type="checkbox" id="pm-h-jr"> Denda Jasa Raharja</label>
+      <label style="display:block"><input type="checkbox" id="pm-h-sanksi"> Sanksi administratif</label>
+    </div>
+    <div class="field"><label>Diskon pokok PKB menurut jumlah tahun tunggakan</label>
+      <table class="data-table" id="pm-tier"></table>
+      <button class="btn btn-sm" type="button" onclick="tambahTier()">+ Tambah tingkat</button>
+      <div class="small-muted" style="margin-top:4px">Tingkat tertinggi dengan "mulai tahun" ≤ jumlah tahun tunggakan berlaku untuk seluruh pokok tunggakan (tahun pajak baru tidak didiskon).</div>
+    </div>
+    <div class="field"><label>Diskon pokok Jasa Raharja (%) — opsional</label><input type="number" id="pm-jr" min="0" max="100" step="0.01" value="0"></div>
+    <div class="field"><label><input type="checkbox" id="pm-opsen"> Opsen tunggakan ikut berkurang proporsional dengan diskon pokok PKB</label></div>
+    <div class="field"><label>Catatan</label><input type="text" id="pm-catatan"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="document.getElementById('modal-pm').classList.add('hidden')">Batal</button>
+      <button class="btn btn-red" onclick="simpanProgram()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="modal-status">
+  <div class="modal">
+    <h3 id="status-modal-title">Ubah status kendaraan</h3>
+    <div class="desc" id="status-kendaraan-label"></div>
+    <div class="field">
+      <label>Alasan (opsional)</label>
+      <input type="text" id="status-alasan" placeholder="Catatan singkat">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="status-cancel">Batal</button>
+      <button class="btn btn-red" id="status-confirm">Konfirmasi</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="js/00-config.js"></script>
+<script src="js/01-auth.js"></script>
+<script src="js/02-nav.js"></script>
+<script src="js/03-kendaraan.js"></script>
+<script src="js/04-statistik.js"></script>
+<script src="js/05-surat-begin-spjt-stpd-word-pdf-dari-satu.js"></script>
+<script src="js/06-surat-end.js"></script>
+<script src="js/07-import-njkb.js"></script>
+<script src="js/08-import-c-perubahan-status.js"></script>
+<script src="js/09-import-e-riwayat-penerbitan-spjt.js"></script>
+<script src="js/10-log.js"></script>
+</body>
+</html>

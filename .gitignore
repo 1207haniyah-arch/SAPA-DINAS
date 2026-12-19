@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+*.local
+node_modules/
+.DS_Store
+Thumbs.db
+# data mentah instansi tidak boleh masuk repo
+*.csv
+*.xlsx
+data-asli/
