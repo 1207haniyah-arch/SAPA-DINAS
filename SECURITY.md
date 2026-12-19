@@ -1,29 +1,28 @@
-# Kebijakan Keamanan — SAPA DINAS
+# Security Policy: SAPA DINAS
 
-## Prinsip
-1. **Tidak ada rahasia di repositori.** URL server, API key, token, dan password tidak pernah di-commit. Konfigurasi diisi saat deploy (`frontend/js/00-config.js` atau Script Properties), dan berkas `.env` diabaikan oleh `.gitignore`.
-2. **Frontend hanya wadah tampilan.** Browser tidak memegang hak istimewa apa pun; semua aturan akses ditegakkan di sisi server/database.
-3. **Hak akses minimum.** Pengunjung tanpa login tidak bisa membaca data; setiap peran hanya mendapat izin yang dibutuhkan.
-4. **Data demo saja di repo publik.** Data asli instansi tidak pernah diunggah ke GitHub.
+## Principles
+1. **No secrets in the repository.** Server URLs, API keys, tokens and passwords are never committed. Configuration is set at deploy time (`frontend/js/00-config.js` or Script Properties), and `.env` files are ignored by git.
+2. **The frontend is only a display layer.** The browser holds no special privileges; access rules are enforced on the server and in the database.
+3. **Least privilege.** Visitors without login cannot read data; each role gets only the permissions it needs.
+4. **Demo data only in public.** Real agency data is never uploaded to GitHub.
 
-## Penerapan di aplikasi ini
-- Peran `admin`, `petugas`, `pimpinan` di tabel `pengguna`; fungsi `peran_saya()` dipakai semua policy.
-- Anon dicabut aksesnya dari semua tabel & view; view memakai `security_invoker` sehingga RLS tabel dasar tetap berlaku.
-- Referensi tarif, program pemutihan, dan pengaturan hanya bisa diubah admin.
-- `audit_log` diisi trigger di database, tidak ada policy UPDATE/DELETE.
-- NIP pejabat, ID Google Drive, kop & logo instansi diganti placeholder pada versi publik.
+## How this app applies them
+- Roles `admin`, `petugas` (officer) and `pimpinan` (management) in the `pengguna` table; every policy uses the `peran_saya()` function.
+- Anonymous access is revoked from all tables and views; views use `security_invoker` so the base-table RLS still applies.
+- Tax rate references, amnesty programs and settings can only be changed by admins.
+- `audit_log` is filled by database triggers and has no UPDATE/DELETE policy.
+- Official employee IDs, Google Drive IDs, letterhead and agency logos are replaced with placeholders in the public version.
 
-## Kunci Supabase: anon vs service_role
-| Kunci | Boleh di browser? | Keterangan |
+## Supabase keys: anon vs service_role
+| Key | In the browser? | Notes |
 |---|---|---|
-| `anon` / publishable | Ya | Kunci publik; tanpa login hanya mendapat apa yang diizinkan policy RLS (di sini: tidak ada). |
-| `service_role` / secret | **Tidak pernah** | Melewati RLS. Hanya untuk skrip server/admin, disimpan sebagai secret. |
+| `anon` / publishable | Yes | Public by design; without login it only gets what RLS policies allow. |
+| `service_role` / secret | **Never** | Bypasses RLS. Server-side scripts only, stored as a secret. |
 
-## Lapisan lain
-- Escape HTML untuk setiap teks dari data (mencegah XSS); tidak ada `eval` atas input pengguna.
-- Impor Excel divalidasi per kolom sebelum dikirim ke server; baris anomali dipisahkan, bukan disimpan.
-- Sesi login memakai JWT Supabase dengan masa berlaku terbatas; tombol *Keluar* menghapus sesi lokal.
-- Audit trail untuk perubahan data penting.
+## Other measures
+- Every text value from data is HTML-escaped before rendering (XSS protection); no `eval` on user input.
+- Excel imports are validated column by column before being sent to the server; anomalous rows are set aside, not saved.
+- Logout clears the local session.
 
-## Melaporkan celah keamanan
-Mohon jangan membuka *issue* publik. Hubungi pemilik repositori melalui pesan GitHub/LinkedIn.
+## Reporting a vulnerability
+Please do not open a public issue. Contact the repository owner through GitHub or LinkedIn.

@@ -1,49 +1,50 @@
-# SAPA DINAS — Monitoring Pajak Kendaraan Dinas per OPD
+# SAPA DINAS: Vehicle Tax Monitoring for Government Agency Vehicles
 
-> **Versi demo portofolio.** Semua data di repositori ini fiktif. Lihat [Kenapa memakai data demo?](#kenapa-memakai-data-demo) · [Arsitektur](docs/ARCHITECTURE.md) · [Keamanan](SECURITY.md)
+> **Portfolio demo.** All data in this repository is synthetic. See [Why demo data?](#why-demo-data) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md)
 
-Memantau kepatuhan PKB kendaraan dinas milik setiap OPD dan menerbitkan Surat Pemberitahuan Jatuh Tempo (SPJT) secara terkelola.
+Monitors annual vehicle-tax (PKB) compliance of official vehicles owned by each regional government agency (OPD) and manages due-date warning letters (SPJT) from draft to follow-up.
 
-**English summary:** SAPA DINAS monitors motor-vehicle tax compliance for government-owned vehicles across regional agencies (OPD), estimates arrears with penalties, and manages the full warning-letter workflow (draft, printed, delivered, followed up) with Word/PDF generation. Business logic lives in PostgreSQL views behind role-based row-level security and database-side audit triggers. This public demo runs the same frontend against an in-browser mock backend with synthetic data.
+## Problem
+Official vehicles with unpaid tax are spread across dozens of agencies, and the data sits in separate files, which makes collection slow. SAPA DINAS brings vehicles, payments and letters together per agency, so officers can see which agency to contact and whether a letter led to payment.
 
-## Masalah yang diselesaikan
-Kendaraan dinas yang menunggak pajak tersebar di puluhan OPD dan sulit ditagih karena datanya terpisah-pisah. SAPA DINAS menyatukan data kendaraan, pembayaran, dan surat per OPD sehingga petugas tahu siapa yang harus disurati dan apakah surat berhasil mendorong pembayaran.
+## What it does
+- **Dashboard and agency summary**: vehicle count, paid/unpaid, total arrears and compliance rate per agency.
+- **Bill breakdown** per vehicle: PKB principal, 66% opsen, penalties and SWDKLLJ, up to 5 years.
+- **SPJT / STPD letters** in Word and PDF with a tracked workflow (draft, printed, delivered, followed up) and letter numbers.
+- **Letter effectiveness**, statistics and reports, collection profiling.
+- **Imports** for vehicle master, NJKB, status changes and letter history; **tax amnesty programs** with tiered discounts.
+- **Audit log** and letter settings.
 
-## Fitur utama
-- **Dashboard & Ringkasan OPD**: jumlah kendaraan, sudah/belum bayar, total tunggakan, persentase kepatuhan.
-- **Rincian tagihan** per kendaraan: pokok PKB, opsen 66%, denda, SWDKLLJ, maks. 5 tahun.
-- **Surat SPJT / STPD** Word & PDF dengan alur kerja dan nomor surat.
-- **Efektivitas SPJT**, statistik & laporan, profiling penagihan.
-- **Impor** master, NJKB, perubahan status, riwayat penerbitan; **program pemutihan** dengan diskon bertingkat.
-- **Log audit** dan pengaturan surat.
-
-## Arsitektur singkat
-| Lapisan | Isi | Folder |
+## Architecture
+| Layer | Contents | Folder |
 |---|---|---|
-| Frontend | JavaScript modular, Chart.js, docx, supabase-js | `frontend/` |
-| Backend | PostgreSQL/Supabase: 18 tabel, 7 view analitik, RLS per peran, trigger audit | `backend/supabase/` |
-| Adapter demo | Supabase tiruan di localStorage | `frontend/js/demo-backend.js` |
+| Frontend | Modular JavaScript, Chart.js, docx, supabase-js | `frontend/` |
+| Backend | PostgreSQL/Supabase: 18 tables, 7 analytical views, role-based RLS, audit triggers | `backend/supabase/` |
+| Demo adapter | In-browser Supabase mock on localStorage | `frontend/js/demo-backend.js` |
 
-Detail alur data ada di [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Data flow is described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Kenapa memakai data demo?
-Aplikasi ini dipakai untuk pekerjaan nyata di instansi pemerintah dan mengolah data wajib pajak yang **bersifat rahasia** (UU Perpajakan & UU Pelindungan Data Pribadi). Karena itu repositori publik ini adalah **versi demo**:
-- Seluruh nama, alamat, nomor telepon, nomor polisi, NIP, dan nominal adalah **data sintetis** yang dibangkitkan program, bukan data asli yang disamarkan.
-- Angka agregat diacak/diskalakan sehingga tidak mencerminkan penerimaan pajak sebenarnya.
-- URL server, API key, token, kop surat resmi, logo instansi, dan kontak petugas **dihapus**.
-- Kode program, logika bisnis, struktur basis data, dan alur kerja **sama dengan versi produksi**.
+## My role
+I identified the operational problem, defined the requirements, database structure and business rules, directed AI-assisted implementation, and tested outputs before rollout.
 
-## Cara mencoba
-- **Online:** buka halaman GitHub Pages repositori ini (Settings → Pages → branch `main`, folder `/`).
-- **Lokal:** buka `frontend/index.html` di browser. Tidak perlu instalasi; data demo langsung termuat.
-- Tautan **Reset data demo** di banner atas mengembalikan data contoh ke awal.
+## Why demo data?
+This system is used for real work at a government revenue agency and processes taxpayer data that is confidential under Indonesian tax and personal data protection law. This public repository is therefore a demo version:
+- All names, addresses, phone numbers, plate numbers, employee IDs and amounts are synthetic, generated by script. They are not masked copies of real records.
+- Aggregate figures are scaled and randomized, so they do not reflect actual revenue.
+- Server URLs, API keys, tokens, official letterheads, agency logos and staff contacts have been removed.
+- The code, business rules, database structure and workflow are the same as the production version.
 
-## Tangkapan layar
-| Dashboard | Ringkasan OPD |
+## Try it
+- **Online:** open this repository's GitHub Pages site (Settings → Pages → branch `main`, folder `/`).
+- **Local:** open `frontend/index.html` in a browser. No installation needed; demo data loads automatically.
+- The **Reset data demo** link in the top banner restores the sample data.
+
+## Screenshots
+| Dashboard | Agency Summary |
 |---|---|
 | ![](docs/screenshots/01-dashboard.png) | ![](docs/screenshots/02-ringkasan-opd.png) |
-| **Surat SPJT** | **Statistik & Laporan** |
+| **SPJT Letters** | **Statistics & Reports** |
 | ![](docs/screenshots/03-surat-spjt.png) | ![](docs/screenshots/04-statistik.png) |
 
 ---
-Dibuat oleh **Hani** · UPTD PPRD Wilayah Samarinda, Bapenda Provinsi Kalimantan Timur.
+Haniyah Hasibuan · Data Analyst, BAPENDA Provinsi Kalimantan Timur (East Kalimantan Provincial Revenue Agency) · [LinkedIn](https://www.linkedin.com/in/haniyah-hasibuan-796b60283/)

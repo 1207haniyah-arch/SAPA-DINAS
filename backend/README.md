@@ -1,14 +1,14 @@
-# Backend SAPA DINAS — Supabase (PostgreSQL)
+# SAPA DINAS backend: Supabase (PostgreSQL)
 
-| Berkas | Isi |
+| File | Contents |
 |---|---|
-| `supabase/01_tabel.sql` | OPD, kendaraan, transaksi pembayaran, surat SPJT (alur draft → dicetak → diserahkan → ditindaklanjuti), riwayat status & mutasi, referensi tarif, program pemutihan, pengaturan, pengguna. |
-| `supabase/02_view.sql` | View analitik: status bayar & estimasi tagihan per kendaraan, ringkasan kepatuhan per OPD, realisasi bulanan, efektivitas SPJT, OPD yang perlu disurati. |
-| `supabase/03_keamanan_rls.sql` | Row Level Security per peran (admin / petugas / pimpinan); anon tidak bisa membaca apa pun. |
-| `supabase/04_audit.sql` | Audit trail otomatis lewat trigger (tidak bisa diubah/dihapus dari aplikasi). |
-| `supabase/05_seed_demo.sql` | Data contoh fiktif untuk mencoba. |
+| `supabase/01_tabel.sql` | Agencies, vehicles, payments, SPJT letters (draft → printed → delivered → followed up), status and transfer history, tax rate references, amnesty programs, settings, users. |
+| `supabase/02_view.sql` | Analytical views: payment status and estimated bill per vehicle, compliance summary per agency, monthly revenue, letter effectiveness, agencies that need letters. |
+| `supabase/03_keamanan_rls.sql` | Row Level Security per role (admin / officer / management); anonymous users cannot read anything. |
+| `supabase/04_audit.sql` | Automatic audit trail through triggers (cannot be edited or deleted from the app). |
+| `supabase/05_seed_demo.sql` | Synthetic sample data for testing. |
 
-Diuji di PostgreSQL 16: pengunjung anon membaca 0 baris, petugas membaca data tetapi tidak bisa mengubah referensi tarif.
+Tested on PostgreSQL 16: an anonymous visitor reads 0 rows, and an officer can read data but cannot change tax rates.
 
-### Adapter mode demo
-`frontend/js/demo-backend.js` meniru API `supabase-js` (query builder, view, RPC, auth) di atas localStorage, sehingga frontend yang **sama persis** bisa dicoba tanpa server. Di produksi berkas ini tidak dimuat dan aplikasi memakai Supabase sungguhan.
+### Demo adapter
+`frontend/js/demo-backend.js` mimics the `supabase-js` API (query builder, views, RPC, auth) on top of localStorage, so the same frontend can run without a server. In production this file is not loaded and the app talks to Supabase.
